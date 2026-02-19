@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المسابقة الرمضانية - مدرسة الصبيخي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+            color: #f0f9ff;
+            background-attachment: fixed;
+            min-height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200'%3E%3Cpath d='M0 100 Q 50 50 100 100 T 200 100 T 300 100 T 400 100' fill='none' stroke='white' stroke-opacity='0.25' stroke-width='5'/%3E%3C/svg%3E");
+            overflow-x: hidden;
+        }
+        .official-header {
+            background: rgba(7, 89, 133, 0.4);
+            backdrop-filter: blur(10px);
+            border-bottom: 4px solid #fbbf24;
+            padding: 15px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .ramadan-title {
+            font-family: 'Amiri', serif;
+            color: #fbbf24;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), 0 0 20px rgba(251, 191, 36, 0.4);
+        }
+        .main-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .box-card {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+            border: 3px solid #fef3c7;
+        }
+        .box-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+        }
+        .category-box {
+            background: linear-gradient(135deg, #38bdf8 0%, #0369a1 100%);
+            border: 4px solid #fbbf24;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 2rem;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .category-box:hover {
+            border-color: white;
+            transform: scale(1.03);
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+        }
+        .box-opened {
+            background: #075985 !important;
+            border-color: #0ea5e9 !important;
+            filter: brightness(0.6);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .glass-panel-vibrant {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+            border: 4px solid #7dd3fc;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+        }
+        .team-card {
+            background: linear-gradient(to bottom, #7dd3fc, #0284c7);
+            border-radius: 1.5rem;
+            color: #ffffff;
+            border: 3px solid #e0f2fe;
+            transition: all 0.4s ease;
+        }
+        .team-active {
+            border: 6px solid #fbbf24;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.7);
+        }
+        .team-excluded { opacity: 0.3; filter: grayscale(1); }
+        .grade-tab {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(3, 105, 161, 0.6);
+            border: 2px solid #7dd3fc;
+            color: #ffffff;
+        }
+        .grade-tab.active {
+            background: #fbbf24;
+            color: #000000;
+            border-color: #ffffff;
+            transform: translateY(-3px);
+        }
+        .vibrant-input {
+            background: #e0f2fe !important;
+            border: 3px solid #38bdf8 !important;
+            color: #0369a1 !important;
+            font-weight: 900;
+        }
+        .timer-warning {
+            color: #ef4444 !important;
+            animation: timerPulse 0.5s infinite alternate;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
+        }
+        @keyframes timerPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+        .modal-inner { max-height: 90vh; overflow-y: auto; width: 95%; max-width: 800px; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0c4a6e; }
+        ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <div id="loading-overlay">
+        <div class="spinner mb-6" style="width: 60px; height: 60px; border: 6px solid #7dd3fc; border-top: 6px solid #fbbf24; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+        <h2 class="text-2xl font-black text-white italic">جاري تحميل المسابقة...</h2>
+    </div>
+
+    <!-- Official Header Section -->
+    <div class="official-header">
+        <h2 class="text-lg md:text-xl font-black text-white mb-0.5">سلطنة عُمان</h2>
+        <h2 class="text-lg md:text-xl font-black text-white mb-0.5">وزارة التعليم</h2>
+        <h3 class="text-sm md:text-base font-bold text-sky-100 mb-0.5">المديرية العامة للتربية والتعليم بمحافظة الباطنة شمال</h3>
+        <h3 class="text-sm md:text-base font-bold text-sky-100 mb-0.5">مدرسة الصبيخي للتعليم الأساسي ( 5-10 ) بنين</h3>
+        <h4 class="text-sm md:text-base font-bold text-fbbf24 mb-2">قسم التربية الإسلامية</h4>
+        <h1 class="ramadan-title text-4xl md:text-6xl font-black">المسابقة الرمضانية</h1>
+    </div>
+
+    <div class="main-container flex flex-col items-center w-full">
+        <!-- Grade Switcher -->
+        <div id="grade-switcher" class="w-full flex justify-center gap-2 md:gap-3 my-6 overflow-x-auto py-2"></div>
+
+        <header class="text-center mb-8 px-4">
+            <div class="bg-sky-500 border-4 border-fbbf24 px-8 py-3 rounded-full inline-flex items-center gap-4 shadow-xl">
+                <span id="grade-icon-main" class="text-3xl">🎒</span>
+                <p id="current-grade-title" class="text-white text-2xl md:text-3xl font-black italic">مسابقة الصف الخامس</p>
+            </div>
+            <div id="tie-breaker-indicator" class="hidden font-black mt-6 text-3xl md:text-4xl drop-shadow-2xl text-yellow-300" style="animation: flash 0.8s infinite alternate;">⚠️ وضع جولة الحسم (سؤال فاصل)</div>
+        </header>
+
+        <!-- Teams Score Board -->
+        <div id="teams-board" class="w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6 mb-8"></div>
+
+        <!-- Active Team & Controls -->
+        <div class="w-full flex flex-wrap justify-between items-center mb-10 glass-panel-vibrant p-6 rounded-[2rem] gap-6 shadow-2xl border-white/20">
+            <div class="flex items-center gap-4 bg-sky-950/40 p-4 rounded-2xl border border-sky-300 shadow-inner">
+                <span class="text-fbbf24 font-black text-xl">الفريق الحالي:</span>
+                <select id="active-team-selector" class="bg-sky-700 border-2 border-fbbf24 text-white font-black text-lg px-4 py-2 rounded-xl outline-none cursor-pointer" onchange="window.changeActiveTeam()"></select>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="window.resetSessionUI()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl text-lg font-black shadow-lg border-2 border-sky-300">🏠 الرئيسية</button>
+                <button onclick="window.endCompetition()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-2xl text-lg font-black shadow-lg border-2 border-red-400">🏁 إنهاء</button>
+                <button onclick="window.toggleAdmin()" class="bg-sky-800 hover:bg-sky-900 text-white px-6 py-3 rounded-2xl text-lg font-black shadow-lg border-2 border-sky-400">⚙️ الإعدادات</button>
+            </div>
+        </div>
+
+        <!-- Dynamic Boxes Container -->
+        <div id="boxes-container-wrapper" class="w-full mb-20">
+            <div id="boxes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full"></div>
+        </div>
+    </div>
+
+    <!-- Question Modal -->
+    <div id="question-modal" class="fixed inset-0 hidden flex items-center justify-center z-50 p-4" style="background: rgba(3, 105, 161, 0.85); backdrop-filter: blur(15px);">
+        <div class="glass-panel-vibrant modal-inner rounded-[3rem] p-8 md:p-12 relative border-8 border-sky-300 shadow-2xl overflow-hidden">
+            <div id="timer-glow" class="absolute inset-0 pointer-events-none transition-all duration-500 opacity-0 bg-red-500/20"></div>
+            <div class="absolute top-0 left-0 w-full h-4 bg-sky-950/30">
+                <div id="timer-bar" class="h-full bg-fbbf24 w-full shadow-[0_0_25px_#fbbf24] transition-all duration-1000"></div>
+            </div>
+            <div class="flex flex-col items-center mb-6 mt-4">
+                <div id="modal-timer-text" class="text-white font-black text-6xl md:text-7xl font-mono bg-sky-950/60 px-8 py-3 rounded-3xl border-4 border-sky-300 shadow-2xl">00:30</div>
+            </div>
+            <div class="flex justify-center mb-8">
+                <div id="modal-team-turn" class="bg-fbbf24 text-black px-8 py-2 rounded-full text-2xl md:text-3xl font-black border-4 border-white shadow-xl"></div>
+            </div>
+            <div id="modal-content" class="text-center relative z-10">
+                <h2 id="modal-question-title" class="text-3xl md:text-4xl font-black mb-10 text-white leading-tight">السؤال</h2>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"></div>
+                <div id="feedback" class="mt-10 text-3xl md:text-4xl font-black hidden p-6 rounded-[2rem] shadow-2xl border-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="fixed inset-0 hidden overflow-y-auto z-[60] p-4" style="background: rgba(3, 105, 161, 0.9); backdrop-filter: blur(15px);">
+        <div class="glass-panel-vibrant w-full max-w-6xl mx-auto my-4 rounded-[3rem] p-8 md:p-12 border-white/30 text-white">
+            <div class="flex justify-between items-center mb-10 border-b-4 border-fbbf24 pb-6">
+                <h2 class="text-3xl md:text-4xl font-black italic">⚙️ لوحة التحكم (<span id="admin-grade-label">صف 5</span>)</h2>
+                <button onclick="window.toggleAdmin()" class="bg-red-600 text-white w-12 h-12 rounded-full text-3xl hover:bg-red-700 flex items-center justify-center font-black">&times;</button>
+            </div>
+
+            <div class="bg-green-900/40 p-6 rounded-[2rem] border-2 border-green-400 mb-8 flex flex-wrap justify-between items-center gap-4">
+                <h3 class="text-green-300 font-black text-xl italic">💾 حفظ البيانات دائمًا</h3>
+                <button onclick="window.saveToCloud()" class="bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-xl font-black text-lg shadow-xl border-2 border-white">حفظ سحابي</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                <div class="bg-sky-800/60 p-5 rounded-2xl border-2 border-sky-300 shadow-xl">
+                    <label class="block text-fbbf24 font-black mb-2 text-sm underline decoration-wavy">نصيب الفريق (جملة):</label>
+                    <select id="admin-q-limit" class="w-full vibrant-input p-2 rounded-xl text-lg outline-none font-bold"></select>
+                </div>
+                <div class="bg-sky-800/60 p-5 rounded-2xl border-2 border-sky-300 shadow-xl">
+                    <label class="block text-fbbf24 font-black mb-2 text-sm underline">وقت الإجابة:</label>
+                    <select id="admin-timer-select" class="w-full vibrant-input p-2 rounded-xl text-lg outline-none font-bold">
+                        <option value="30">30 ثانية</option>
+                        <option value="45">45 ثانية</option>
+                        <option value="60">60 ثانية</option>
+                    </select>
+                </div>
+                <div class="bg-sky-800/60 p-5 rounded-2xl border-2 border-sky-300 shadow-xl">
+                    <label class="block text-fbbf24 font-black mb-2 text-sm underline">عدد الفرق:</label>
+                    <select id="admin-teams-count" class="w-full vibrant-input p-2 rounded-xl text-lg outline-none font-bold" onchange="window.handleTeamCountChange(this.value)">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Enhanced Category Configuration -->
+            <div class="bg-sky-950/60 p-10 rounded-[3.5rem] border-4 border-fbbf24 mb-16 shadow-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                    <div>
+                        <h3 class="text-white font-black text-2xl mb-4 underline">1. اختر المحور للتعديل:</h3>
+                        <select id="admin-category-select" class="vibrant-input w-full p-4 rounded-xl text-xl font-black" onchange="window.updateAdminPanel()">
+                            <option value="0">القرآن الكريم وتجويده</option>
+                            <option value="1">السنة النبوية</option>
+                            <option value="2">العقيدة</option>
+                            <option value="3">الفقه</option>
+                            <option value="4">السيرة</option>
+                            <option value="5">القيم والأخلاق</option>
+                        </select>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-black text-2xl mb-4 underline text-yellow-400">2. عدد أسئلة هذا المحور:</h3>
+                        <select id="admin-cat-q-count" class="vibrant-input w-full p-4 rounded-xl text-xl font-black border-yellow-400" onchange="window.handleIndividualCatCountChange(this.value)">
+                            <!-- Dynamic from 1 to 20 -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-sky-950/60 p-8 rounded-[2.5rem] border-4 border-fbbf24 mb-12 shadow-2xl">
+                <h3 class="text-fbbf24 font-black text-2xl mb-6 underline">أسماء الفرق:</h3>
+                <div id="team-names-inputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <div class="bg-sky-950/60 p-8 rounded-[2.5rem] border-4 border-fbbf24 mb-12 shadow-2xl">
+                <h3 class="text-fbbf24 font-black text-2xl mb-6 underline">حذف أسئلة من المحور المختار:</h3>
+                <div class="flex flex-wrap items-center gap-4">
+                    <input id="delete-count" type="number" min="1" value="1" class="vibrant-input p-3 rounded-xl text-lg outline-none font-bold w-32">
+                    <button onclick="window.deleteMultipleQuestions()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-black text-lg shadow-xl border-2 border-red-300">🗑️ حذف</button>
+                </div>
+            </div>
+
+            <h3 class="text-white font-black text-3xl mb-8 underline decoration-wavy italic">تحرير أسئلة المحور المختار:</h3>
+            <div id="admin-questions-list" class="space-y-12 mb-20"></div>
+            
+            <div class="mt-12 flex justify-center sticky bottom-0 bg-sky-900/95 py-6 border-t-4 border-fbbf24 rounded-b-[3rem] z-10">
+                <button onclick="window.saveAllSettings()" class="bg-green-500 hover:bg-green-600 text-white px-24 py-8 rounded-full font-black text-4xl shadow-2xl transform transition hover:scale-110 active:scale-95 border-4 border-white">💾 حفظ التعديلات والبدء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Winner Modal -->
+    <div id="winner-modal" class="fixed inset-0 hidden flex items-center justify-center z-[70] p-4 text-center" style="background: rgba(3, 105, 161, 0.95); backdrop-filter: blur(25px);">
+        <div class="glass-panel-vibrant w-full max-w-4xl rounded-[5rem] p-12 md:p-20 border-[8px] border-fbbf24 shadow-[0_0_150px_rgba(251,191,36,0.6)] overflow-y-auto max-h-[95vh]">
+            <h2 class="ramadan-title text-6xl md:text-7xl mb-8 font-black italic text-white tracking-widest">🏆 البطل الفائز 🏆</h2>
+            <div id="winner-name" class="text-6xl md:text-[7rem] font-black mb-8 text-white drop-shadow-2xl break-words">---</div>
+            <div id="winner-score" class="text-4xl text-fbbf24 mb-12 italic font-black">بمجموع --- نقطة</div>
+            <button onclick="window.resetSession()" class="bg-fbbf24 text-black px-12 py-6 rounded-full font-black text-3xl md:text-4xl shadow-2xl border-4 border-white hover:scale-105 transition w-full max-w-md">العودة للرئيسية 🔄</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        let currentGrade = 5;
+        let gradesData = {}; 
+        let currentCategory = null; 
+        let timerInterval;
+        let timeLeft;
+        let user = null;
+        let db = null;
+        let auth = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ramadan-quiz-cobihi-2024-v2';
+
+        const gradeNames = {5: "الخامس", 6: "السادس", 7: "السابع", 8: "الثامن", 9: "التاسع", 10: "العاشر"};
+        const gradeIcons = {5: "🎒", 6: "📚", 7: "🖋️", 8: "🧪", 9: "📐", 10: "🎓"};
+        const categories = ["القرآن الكريم وتجويده", "السنة النبوية", "العقيدة", "الفقه", "السيرة", "القيم والأخلاق"];
+
+        function playSound(type) {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const now = context.currentTime;
+            if (type === 'correct') {
+                const numClaps = 30; 
+                for(let j=0; j<numClaps; j++) {
+                    const clapTime = now + (j * 0.08) + (Math.random() * 0.05);
+                    const bufferSize = context.sampleRate * 0.2;
+                    const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                    const noise = context.createBufferSource(); noise.buffer = buffer;
+                    const filter = context.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1100 + (Math.random() * 400);
+                    const gain = context.createGain(); gain.gain.setValueAtTime(0, clapTime); gain.gain.linearRampToValueAtTime(0.9, clapTime + 0.01); gain.gain.exponentialRampToValueAtTime(0.01, clapTime + 0.18);
+                    noise.connect(filter); filter.connect(gain); gain.connect(context.destination); noise.start(clapTime);
+                }
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    const osc = context.createOscillator(); const g = context.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
+                    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.4, now + 0.2); g.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+                    osc.connect(g); g.connect(context.destination); osc.start(now); osc.stop(now + 2.0);
+                });
+            } else if (type === 'wrong') {
+                const osc = context.createOscillator(); const g = context.createGain(); const osc2 = context.createOscillator();
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(80, now + 1.2);
+                osc2.type = 'sine'; osc2.frequency.setValueAtTime(215, now); osc2.frequency.exponentialRampToValueAtTime(75, now + 1.2);
+                g.gain.setValueAtTime(0.4, now); g.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+                osc.connect(g); osc2.connect(g); g.connect(context.destination);
+                osc.start(now); osc2.start(now); osc.stop(now + 1.5); osc2.stop(now + 1.5);
+            }
+        }
+
+        async function initializeFirebase() {
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) { await signInWithCustomToken(auth, __initial_auth_token); } 
+                else { await signInAnonymously(auth); }
+                onAuthStateChanged(auth, async (au) => {
+                    if (au) {
+                        user = au; await loadData();
+                        const overlay = document.getElementById('loading-overlay');
+                        if (overlay) { overlay.style.opacity = '0'; setTimeout(() => overlay.style.display = 'none', 500); }
+                    }
+                });
+            } catch (err) { loadLocalData(); document.getElementById('loading-overlay').style.display = 'none'; }
+            populateDropdowns();
+        }
+
+        function populateDropdowns() {
+            const limitSel = document.getElementById('admin-q-limit');
+            const catQSel = document.getElementById('admin-cat-q-count');
+            if (limitSel) {
+                limitSel.innerHTML = '';
+                for(let i=1; i<=20; i++) {
+                    const opt = document.createElement('option'); opt.value = i; opt.innerText = `${i} أسئلة`; limitSel.appendChild(opt);
+                }
+                const unlim = document.createElement('option'); unlim.value = 999; unlim.innerText = "بدون حد"; limitSel.appendChild(unlim);
+            }
+            if (catQSel) {
+                catQSel.innerHTML = '';
+                for(let i=1; i<=20; i++) {
+                    const opt = document.createElement('option'); opt.value = i; opt.innerText = `${i} سؤال`; catQSel.appendChild(opt);
+                }
+            }
+        }
+
+        async function loadData() {
+            if (!user) return;
+            try {
+                const quizDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'quizData', 'main_state');
+                const docSnap = await getDoc(quizDocRef);
+                if (docSnap.exists()) { Object.assign(gradesData, docSnap.data()); } 
+                else { createDefaultData(); }
+            } catch (err) { loadLocalData(); }
+            refreshView(); renderGradeTabs();
+        }
+
+        async function saveToCloud() {
+            if (!user) return;
+            try {
+                const quizDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'quizData', 'main_state');
+                await setDoc(quizDocRef, gradesData); showToast("✅ تم الحفظ بنجاح!");
+            } catch (err) { showToast("❌ خطأ في الحفظ!"); }
+        }
+
+        function createDefaultData() {
+            for (let g = 5; g <= 10; g++) {
+                gradesData[g] = {
+                    activeBankIndex: 0,
+                    banks: [{
+                        name: "بنك الأسئلة الموحد",
+                        questions: Array.from({length: 120}, (_, i) => ({ id: i + 1, text: "", options: ["", "", "", ""], correct: 0 })),
+                        openedBoxes: []
+                    }],
+                    config: {
+                        totalQuestions: 120, 
+                        catCounts: [20, 20, 20, 20, 20, 20], // Independent counts for each cat
+                        timerDuration: 30, teamCount: 3, qPerTeam: 5,
+                        teams: [
+                            { id: 0, name: `فريق أ`, score: 0, answered: 0 },
+                            { id: 1, name: `فريق ب`, score: 0, answered: 0 },
+                            { id: 2, name: `فريق ج`, score: 0, answered: 0 }
+                        ],
+                        activeTeamId: 0, isTieBreaker: false, tieRoundResults: []
+                    }
+                };
+            }
+        }
+
+        function loadLocalData() {
+            const saved = localStorage.getItem('ramadan_quiz_ultimate_v1');
+            if (saved) Object.assign(gradesData, JSON.parse(saved)); else createDefaultData();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('ramadan_quiz_ultimate_v1', JSON.stringify(gradesData));
+            if (user) saveToCloud();
+        }
+
+        function getActiveBank() { 
+            if (!gradesData[currentGrade]) return null;
+            return gradesData[currentGrade].banks[gradesData[currentGrade].activeBankIndex]; 
+        }
+        
+        function getEligibleTeams() {
+            const data = gradesData[currentGrade].config;
+            if (data.isTieBreaker) return data.teams;
+            const maxScore = Math.max(...data.teams.map(t => t.score));
+            return data.teams.filter(team => (team.score + Math.max(0, data.qPerTeam - team.answered) * 10) >= maxScore);
+        }
+
+        function renderGradeTabs() {
+            const container = document.getElementById('grade-switcher');
+            if (!container) return;
+            container.innerHTML = '';
+            [5, 6, 7, 8, 9, 10].forEach(g => {
+                const tab = document.createElement('div'); tab.id = `tab-${g}`; tab.onclick = () => window.switchGrade(g);
+                tab.className = `grade-tab ${g === currentGrade ? 'active' : ''} p-3 md:p-4 rounded-2xl flex flex-col items-center min-w-[70px] md:min-w-[90px] shadow-xl`;
+                tab.innerHTML = `<span class="text-3xl md:text-4xl">${gradeIcons[g]}</span><span class="text-[10px] md:text-sm mt-2 font-black text-white">صف ${g}</span>`;
+                container.appendChild(tab);
+            });
+        }
+
+        // --- GLOBAL EXPORTS ---
+        window.gradesData = gradesData;
+        window.currentGrade = currentGrade;
+        window.getActiveBank = getActiveBank;
+
+        window.switchGrade = (gradeNum) => {
+            currentGrade = gradeNum; window.currentGrade = gradeNum;
+            currentCategory = null;
+            renderGradeTabs();
+            const title = document.getElementById('current-grade-title');
+            const icon = document.getElementById('grade-icon-main');
+            if (title) title.innerText = `مسابقة الصف ${gradeNames[gradeNum]}`;
+            if (icon) icon.innerText = gradeIcons[gradeNum];
+            refreshView();
+        }
+
+        window.updateTeamName = (idx, val) => { gradesData[currentGrade].config.teams[idx].name = val; }
+        window.updateQuestionText = (idx, val) => { getActiveBank().questions[idx].text = val; }
+        window.updateOptionText = (qIdx, optIdx, val) => { getActiveBank().questions[qIdx].options[optIdx] = val; }
+        window.updateCorrectOption = (qIdx, optIdx) => { getActiveBank().questions[qIdx].correct = optIdx; }
+
+        window.resetSessionUI = () => { currentCategory = null; refreshView(); }
+
+        window.resetSession = async () => {
+            const data = gradesData[currentGrade];
+            const bank = getActiveBank();
+            clearInterval(timerInterval);
+            data.config.teams.forEach(team => { team.score = 0; team.answered = 0; });
+            data.config.activeTeamId = 0;
+            data.config.isTieBreaker = false;
+            data.config.tieRoundResults = [];
+            bank.openedBoxes = [];
+            currentCategory = null;
+            document.getElementById('winner-modal')?.classList.add('hidden');
+            document.getElementById('question-modal')?.classList.add('hidden');
+            saveToStorage();
+            refreshView();
+            showToast("🏁 بدأت دورة جديدة!");
+        };
+
+        window.handleIndividualCatCountChange = (val) => {
+            const data = gradesData[currentGrade].config;
+            const catIdx = parseInt(document.getElementById('admin-category-select').value);
+            if (!data.catCounts) data.catCounts = [20, 20, 20, 20, 20, 20];
+            data.catCounts[catIdx] = parseInt(val);
+            window.updateAdminPanel(); // Immediately refresh question edit list length
+        }
+
+        function refreshView() {
+            const data = gradesData[currentGrade]; if (!data) return;
+            const tie = document.getElementById('tie-breaker-indicator');
+            if (tie) tie.classList.toggle('hidden', !data.config.isTieBreaker);
+            renderTeams(); renderBoxes(); window.updateAdminPanel();
+        }
+
+        function renderTeams() {
+            const data = gradesData[currentGrade].config;
+            const board = document.getElementById('teams-board');
+            const selector = document.getElementById('active-team-selector');
+            if (!board || !selector) return;
+            board.innerHTML = ''; selector.innerHTML = '';
+            const eligibleIds = getEligibleTeams().map(t => t.id);
+
+            data.teams.forEach(team => {
+                const isActive = team.id === data.activeTeamId;
+                const isEligible = eligibleIds.includes(team.id);
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border-4 transition-all flex flex-col items-center team-card shadow-xl ${isActive ? 'team-active scale-105' : 'border-sky-300'} ${!isEligible ? 'team-excluded' : ''}`;
+                card.innerHTML = `<span class="font-black mb-1 text-sm ${isActive ? 'text-black' : 'text-sky-100'}">نقاط ${team.name}</span>
+                    <span class="text-4xl md:text-5xl font-black ${isActive ? 'text-white' : 'text-fbbf24'}">${team.score}</span>
+                    <span class="mt-2 text-xs md:text-sm font-black ${isActive ? 'text-black' : 'text-white'}">${team.name}</span>
+                    <div class="mt-2 px-2 py-0.5 rounded-full bg-sky-900 text-[8px] font-black text-white border border-fbbf24">
+                        ${!isEligible ? '❌ مستبعد' : (data.isTieBreaker ? 'جولة الحسم ⚡' : `الأسئلة: ${team.answered}/${data.qPerTeam === 999 ? '∞' : data.qPerTeam}`)}
+                    </div>`;
+                board.appendChild(card);
+                if (isEligible) {
+                    const opt = document.createElement('option'); opt.value = team.id; opt.innerText = team.name; opt.selected = isActive;
+                    selector.appendChild(opt);
+                }
+            });
+        }
+
+        function renderBoxes() {
+            const container = document.getElementById('boxes-container');
+            const bank = getActiveBank();
+            const config = gradesData[currentGrade].config;
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (currentCategory === null) {
+                container.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 w-full";
+                categories.forEach((catName, index) => {
+                    const box = document.createElement('div');
+                    box.className = "category-box shadow-2xl box-card";
+                    box.innerText = catName;
+                    box.onclick = () => { currentCategory = index; refreshView(); };
+                    container.appendChild(box);
+                });
+            } else {
+                container.className = "grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-4 w-full";
+                const backBtn = document.createElement('div');
+                backBtn.className = "box-card cursor-pointer rounded-xl p-4 flex items-center justify-center bg-sky-800 border-sky-200 text-white font-black col-span-2 sm:col-span-1";
+                backBtn.innerHTML = "🔙 عودة";
+                backBtn.onclick = () => { currentCategory = null; refreshView(); };
+                container.appendChild(backBtn);
+                
+                const startIdx = currentCategory * 20;
+                // Get specific count for THIS category
+                const catCounts = config.catCounts || [20, 20, 20, 20, 20, 20];
+                const qLimit = catCounts[currentCategory];
+                
+                for (let i = startIdx; i < startIdx + qLimit; i++) {
+                    const q = bank.questions[i]; if (!q) break;
+                    const box = document.createElement('div');
+                    box.className = `box-card cursor-pointer rounded-xl p-4 flex items-center justify-center shadow-xl ${bank.openedBoxes.includes(q.id) ? 'box-opened' : ''}`;
+                    box.onclick = () => window.openQuestion(q.id);
+                    box.innerHTML = `<span class="text-3xl font-black text-white">${(i - startIdx) + 1}</span>`;
+                    container.appendChild(box);
+                }
+            }
+        }
+
+        window.openQuestion = (id) => {
+            const data = gradesData[currentGrade];
+            const activeTeam = data.config.teams.find(t => t.id === data.config.activeTeamId);
+            if (!data.config.isTieBreaker && activeTeam.answered >= data.config.qPerTeam) return;
+            const q = getActiveBank().questions.find(item => item.id === id);
+            const teamTurn = document.getElementById('modal-team-turn');
+            const qTitle = document.getElementById('modal-question-title');
+            const cont = document.getElementById('options-container');
+            const feedback = document.getElementById('feedback');
+            if (teamTurn) teamTurn.innerText = `دور: ${activeTeam.name}`;
+            if (qTitle) qTitle.innerText = q.text || `سؤال في محور ${categories[currentCategory]}`;
+            if (feedback) feedback.classList.add('hidden');
+            if (cont) {
+                cont.innerHTML = '';
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full p-6 md:p-8 rounded-2xl md:rounded-[2.5rem] border-4 border-sky-300 text-right text-xl md:text-2xl font-black transition bg-sky-900 text-white hover:bg-fbbf24 hover:text-black shadow-xl";
+                    btn.innerText = opt || `خيار ${idx + 1}`;
+                    btn.onclick = () => window.checkAnswer(id, idx, btn);
+                    cont.appendChild(btn);
+                });
+            }
+            document.getElementById('question-modal')?.classList.remove('hidden');
+            startTimer(id);
+        }
+
+        function startTimer(qId) {
+            clearInterval(timerInterval);
+            timeLeft = gradesData[currentGrade].config.timerDuration;
+            const bar = document.getElementById('timer-bar');
+            const txt = document.getElementById('modal-timer-text');
+            const glow = document.getElementById('timer-glow');
+            const tick = () => {
+                const perc = (timeLeft / gradesData[currentGrade].config.timerDuration) * 100;
+                if (bar) { bar.style.width = perc + "%"; bar.className = `h-full ${timeLeft <= 10 ? 'bg-red-600' : 'bg-fbbf24'} w-full transition-all duration-1000`; }
+                if (txt) { txt.innerText = `00:${timeLeft.toString().padStart(2, '0')}`; if (timeLeft <= 10) txt.classList.add('timer-warning'); else txt.classList.remove('timer-warning'); }
+                if (glow) glow.style.opacity = timeLeft <= 10 ? "1" : "0";
+                if (timeLeft <= 0) { clearInterval(timerInterval); playSound('wrong'); handleTimeOut(qId); }
+                timeLeft--;
+            };
+            tick(); timerInterval = setInterval(tick, 1000);
+        }
+
+        function handleTimeOut(qId) {
+            const feedback = document.getElementById('feedback');
+            document.querySelectorAll('#options-container button').forEach(b => b.disabled = true);
+            if (feedback) {
+                feedback.innerText = "⌛ انتهى الوقت!";
+                feedback.className = "mt-10 text-3xl font-black text-red-500 bg-sky-950 p-6 rounded-[2rem] block border-4 border-red-500 shadow-2xl";
+            }
+            getActiveBank().openedBoxes.push(qId);
+            const team = gradesData[currentGrade].config.teams.find(t => t.id === gradesData[currentGrade].config.activeTeamId);
+            team.answered++;
+            if (gradesData[currentGrade].config.isTieBreaker) gradesData[currentGrade].config.tieRoundResults.push({teamId: team.id, correct: false});
+            saveToStorage(); renderTeams();
+            setTimeout(() => { finishInteraction(); }, 4000);
+        }
+
+        window.checkAnswer = (qId, selectedIdx, btn) => {
+            clearInterval(timerInterval);
+            const data = gradesData[currentGrade];
+            const bank = getActiveBank();
+            const q = bank.questions.find(item => item.id === qId);
+            const feedback = document.getElementById('feedback');
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(b => b.disabled = true);
+            const team = data.config.teams.find(t => t.id === data.config.activeTeamId);
+            team.answered++;
+            let isCorrect = (selectedIdx === q.correct);
+            if (isCorrect) {
+                playSound('correct');
+                btn.className = "w-full p-8 rounded-[2.5rem] border-8 border-green-400 text-right text-3xl font-black bg-green-500 text-white scale-105 shadow-2xl";
+                if (feedback) { feedback.innerText = "✨ إجابة صحيحة!"; feedback.className = "mt-10 text-3xl font-black text-green-400 bg-sky-950 p-6 rounded-[2rem] block border-8 border-green-500 shadow-2xl"; }
+                team.score += 10;
+            } else {
+                playSound('wrong');
+                btn.className = "w-full p-8 rounded-[2.5rem] border-8 border-red-500 text-right text-3xl font-black bg-red-600 text-white shadow-2xl";
+                if (buttons[q.correct]) buttons[q.correct].className = "w-full p-6 md:p-8 rounded-[2.5rem] border-8 border-green-400 text-right text-2xl font-black bg-green-500 text-white scale-105 shadow-2xl";
+                if (feedback) { feedback.innerText = "❌ إجابة خاطئة!"; feedback.className = "mt-10 text-3xl font-black text-red-700 bg-sky-950 p-6 rounded-[2rem] block border-8 border-red-100 shadow-2xl"; }
+            }
+            if (data.config.isTieBreaker) data.config.tieRoundResults.push({teamId: team.id, correct: isCorrect});
+            bank.openedBoxes.push(qId);
+            renderTeams(); saveToStorage();
+            setTimeout(() => { finishInteraction(); }, 4000);
+        }
+
+        function finishInteraction() {
+            const data = gradesData[currentGrade];
+            const eligible = getEligibleTeams();
+            if (data.config.isTieBreaker && data.config.tieRoundResults.length === data.config.teams.length) {
+                const winners = data.config.tieRoundResults.filter(r => r.correct);
+                if (winners.length === 1) { data.config.teams = data.config.teams.filter(t => t.id === winners[0].teamId); window.endCompetition(); return; }
+                else if (winners.length > 1) { data.config.teams = data.config.teams.filter(t => winners.some(w => w.teamId === t.id)); data.config.tieRoundResults = []; }
+                else { data.config.tieRoundResults = []; }
+            }
+            const qLimit = data.config.qPerTeam;
+            const allFinished = data.config.teams.every(t => t.answered >= qLimit || !eligible.map(e => e.id).includes(t.id));
+            if (allFinished && !data.config.isTieBreaker) {
+                const max = Math.max(...data.config.teams.map(t => t.score));
+                const top = data.config.teams.filter(t => t.score === max);
+                if (top.length > 1) {
+                    data.config.isTieBreaker = true; data.config.teams = top; data.config.activeTeamId = top[0].id;
+                    data.config.tieRoundResults = []; refreshView(); showToast("⚡ بدأت جولة الحسم تلقائياً!");
+                    closeModal(); renderBoxes(); return;
+                } else { window.endCompetition(); return; }
+            }
+            if (eligible.length === 1 && !data.config.isTieBreaker) { window.endCompetition(); } 
+            else { window.rotateTeam(); closeModal(); renderBoxes(); }
+        }
+
+        window.rotateTeam = () => {
+            const data = gradesData[currentGrade].config;
+            const eligibleTeams = getEligibleTeams();
+            if (eligibleTeams.length <= 1) return;
+            let currIdx = data.teams.findIndex(t => t.id === data.activeTeamId);
+            for (let i = 1; i <= data.teams.length; i++) {
+                let nextIdx = (currIdx + i) % data.teams.length;
+                if (eligibleTeams.some(et => et.id === data.teams[nextIdx].id)) {
+                    data.activeTeamId = data.teams[nextIdx].id; break;
+                }
+            }
+            renderTeams(); saveToStorage();
+        }
+
+        function closeModal() {
+            clearInterval(timerInterval);
+            document.getElementById('question-modal')?.classList.add('hidden');
+            const txt = document.getElementById('modal-timer-text');
+            if (txt) txt.classList.remove('timer-warning');
+        }
+
+        window.endCompetition = () => {
+            const data = gradesData[currentGrade];
+            const max = Math.max(...data.config.teams.map(t => t.score));
+            const top = data.config.teams.filter(t => t.score === max);
+            if (top.length > 1 && !data.config.isTieBreaker) {
+                data.config.isTieBreaker = true; data.config.teams = top; data.config.activeTeamId = top[0].id;
+                refreshView(); return;
+            }
+            let win = data.config.teams.reduce((prev, current) => (prev.score > current.score) ? prev : current);
+            const wName = document.getElementById('winner-name');
+            const wScore = document.getElementById('winner-score');
+            if (wName) wName.innerText = win.name;
+            if (wScore) wScore.innerText = `بمجموع ${win.score} نقطة`;
+            document.getElementById('winner-modal')?.classList.remove('hidden');
+        }
+
+        window.toggleAdmin = () => { const p = document.getElementById('admin-panel'); if (p) { p.classList.toggle('hidden'); if(!p.classList.contains('hidden')) window.updateAdminPanel(); } }
+
+        window.addNewBank = () => {
+            const name = prompt("اسم بنك الأسئلة:"); if (!name) return;
+            gradesData[currentGrade].banks.push({ name: name, questions: Array.from({length: 120}, (_, i) => ({ id: i + 1, text: "", options: ["", "", "", ""], correct: 0 })), openedBoxes: [] });
+            saveToStorage(); window.updateAdminPanel();
+        }
+
+        window.selectBank = (idx) => { gradesData[currentGrade].activeBankIndex = idx; saveToStorage(); refreshView(); }
+
+        window.exportCurrentBank = () => {
+            const bank = getActiveBank();
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(bank));
+            const dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", `${bank.name}.json`); dl.click();
+        }
+
+        window.saveToCloud = saveToCloud;
+
+        window.handleTeamCountChange = (val) => {
+            const count = parseInt(val); const data = gradesData[currentGrade].config; const newTeams = [];
+            for (let i = 0; i < count; i++) { newTeams.push({ id: i, name: data.teams[i] ? data.teams[i].name : `فريق ${i+1}`, score: 0, answered: 0 }); }
+            data.teams = newTeams; data.teamCount = count; window.updateAdminPanel();
+        }
+
+        window.deleteMultipleQuestions = () => {
+            const data = gradesData[currentGrade];
+            const bank = getActiveBank();
+            const categorySelect = document.getElementById('admin-category-select');
+            const deleteInput = document.getElementById('delete-count');
+            if (!data || !bank || !categorySelect || !deleteInput) return;
+
+            const catIdx = parseInt(categorySelect.value);
+            if (!data.config.catCounts) data.config.catCounts = [20, 20, 20, 20, 20, 20];
+
+            const currentCount = data.config.catCounts[catIdx] || 20;
+            const requestedDelete = parseInt(deleteInput.value);
+            if (Number.isNaN(requestedDelete) || requestedDelete <= 0) {
+                showToast("⚠️ أدخل رقمًا صحيحًا للحذف");
+                return;
+            }
+
+            const maxRemovable = Math.max(0, currentCount - 1);
+            if (maxRemovable === 0) {
+                showToast("⚠️ لا يمكن أن يقل المحور عن سؤال واحد");
+                return;
+            }
+
+            const toDelete = Math.min(requestedDelete, maxRemovable);
+            const startIdx = catIdx * 20;
+            const oldEnd = startIdx + currentCount;
+            const newEnd = oldEnd - toDelete;
+
+            for (let i = newEnd; i < oldEnd; i++) {
+                const question = bank.questions[i];
+                if (!question) continue;
+                question.text = "";
+                question.options = ["", "", "", ""];
+                question.correct = 0;
+                bank.openedBoxes = bank.openedBoxes.filter(id => id !== question.id);
+            }
+
+            data.config.catCounts[catIdx] = currentCount - toDelete;
+            saveToStorage();
+            window.updateAdminPanel();
+            refreshView();
+            showToast(`🗑️ تم حذف ${toDelete} سؤال`);
+        }
+
+        window.deleteSingleQuestion = (questionIndex) => {
+            const data = gradesData[currentGrade];
+            const bank = getActiveBank();
+            const categorySelect = document.getElementById('admin-category-select');
+            if (!data || !bank || !categorySelect) return;
+
+            const catIdx = parseInt(categorySelect.value);
+            if (!data.config.catCounts) data.config.catCounts = [20, 20, 20, 20, 20, 20];
+
+            const currentCount = data.config.catCounts[catIdx] || 20;
+            const startIdx = catIdx * 20;
+            const endIdx = startIdx + currentCount - 1;
+
+            if (questionIndex < startIdx || questionIndex > endIdx) return;
+            if (currentCount <= 1) {
+                showToast("⚠️ لا يمكن أن يقل المحور عن سؤال واحد");
+                return;
+            }
+
+            for (let i = questionIndex; i < endIdx; i++) {
+                const currentQuestion = bank.questions[i];
+                const nextQuestion = bank.questions[i + 1];
+                if (!currentQuestion || !nextQuestion) continue;
+                currentQuestion.text = nextQuestion.text;
+                currentQuestion.options = [...nextQuestion.options];
+                currentQuestion.correct = nextQuestion.correct;
+            }
+
+            const lastQuestion = bank.questions[endIdx];
+            if (lastQuestion) {
+                lastQuestion.text = "";
+                lastQuestion.options = ["", "", "", ""];
+                lastQuestion.correct = 0;
+                bank.openedBoxes = bank.openedBoxes.filter(id => id !== lastQuestion.id);
+            }
+
+            data.config.catCounts[catIdx] = currentCount - 1;
+            saveToStorage();
+            window.updateAdminPanel();
+            refreshView();
+            showToast("🗑️ تم حذف السؤال");
+        }
+
+        window.saveAllSettings = () => {
+            const data = gradesData[currentGrade];
+            const tSel = document.getElementById('admin-timer-select');
+            const qSel = document.getElementById('admin-q-limit');
+            if (tSel) data.config.timerDuration = parseInt(tSel.value);
+            if (qSel) data.config.qPerTeam = parseInt(qSel.value);
+            saveToStorage(); window.toggleAdmin(); refreshView();
+        }
+
+        window.updateAdminPanel = () => {
+            const data = gradesData[currentGrade]; const bank = getActiveBank(); if(!data || !bank) return;
+            const gradeLabel = document.getElementById('admin-grade-label');
+            const tSel = document.getElementById('admin-timer-select');
+            const tcSel = document.getElementById('admin-teams-count');
+            const qlSel = document.getElementById('admin-q-limit');
+            const bl = document.getElementById('banks-list');
+            const tcont = document.getElementById('team-names-inputs');
+            const cSel = document.getElementById('admin-category-select');
+            const cqSel = document.getElementById('admin-cat-q-count');
+            const qList = document.getElementById('admin-questions-list');
+
+            if (gradeLabel) gradeLabel.innerText = `صف ${gradeNames[currentGrade]}`;
+            if (tSel) tSel.value = data.config.timerDuration;
+            if (tcSel) tcSel.value = data.config.teamCount;
+            if (qlSel) qlSel.value = data.config.qPerTeam || 5;
+
+            const catIdx = parseInt(cSel?.value || 0);
+            const currentCatCount = (data.config.catCounts && data.config.catCounts[catIdx]) ? data.config.catCounts[catIdx] : 20;
+            if (cqSel) cqSel.value = currentCatCount;
+            
+            if (tcont) {
+                tcont.innerHTML = '';
+                data.config.teams.forEach((team, idx) => {
+                    const div = document.createElement('div'); div.innerHTML = `<label class="text-lg text-fbbf24 font-black">فريق ${idx+1}:</label>
+                        <input type="text" value="${team.name}" class="w-full vibrant-input p-3 rounded-xl mt-1 outline-none font-bold" onchange="window.updateTeamName(${idx}, this.value)">`;
+                    tcont.appendChild(div);
+                });
+            }
+
+            if (qList && cSel) {
+                qList.innerHTML = '';
+                const start = catIdx * 20;
+                // Only show number of questions based on CURRENT category count
+                for(let i = start; i < start + currentCatCount; i++) {
+                    const q = bank.questions[i]; if (!q) break;
+                    const qDiv = document.createElement('div'); qDiv.className = "bg-sky-950/40 p-6 rounded-[2rem] border-2 border-sky-300 shadow-xl text-white";
+                    qDiv.innerHTML = `<div class="mb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                            <label class="block text-fbbf24 font-black text-xl underline">سؤال المحور رقم ${(i-start)+1}:</label>
+                            <button type="button" onclick="window.deleteSingleQuestion(${i})" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl font-black text-sm border-2 border-red-300">🗑️ حذف السؤال</button>
+                        </div>
+                        <input type="text" value="${q.text}" class="w-full vibrant-input p-4 rounded-xl outline-none font-bold" onchange="window.updateQuestionText(${i}, this.value)"></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${q.options.map((opt, oIdx) => `
+                                <div class="flex items-center gap-3 bg-sky-900/60 p-3 rounded-xl border border-sky-300">
+                                    <input type="radio" name="correct_${i}" ${q.correct === oIdx ? 'checked' : ''} onchange="window.updateCorrectOption(${i}, ${oIdx})" class="w-6 h-6 accent-fbbf24">
+                                    <input type="text" value="${opt}" class="w-full bg-transparent border-none font-black text-white outline-none" onchange="window.updateOptionText(${i}, ${oIdx}, this.value)">
+                                </div>`).join('')}
+                        </div>`;
+                    qList.appendChild(qDiv);
+                }
+            }
+        }
+
+        window.changeActiveTeam = () => { 
+            const sel = document.getElementById('active-team-selector');
+            if (sel) { gradesData[currentGrade].config.activeTeamId = parseInt(sel.value); renderTeams(); saveToStorage(); }
+        }
+        function showToast(msg) {
+            const t = document.createElement('div'); t.className = "fixed bottom-10 left-1/2 -translate-x-1/2 bg-sky-900 text-white px-10 py-5 rounded-2xl font-black text-2xl shadow-2xl border-4 border-fbbf24 z-[100]";
+            t.innerText = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+        }
+        window.onload = initializeFirebase;
+    </script>
+</body>
+</html>
